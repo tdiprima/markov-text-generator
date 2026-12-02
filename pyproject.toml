@@ -1,7 +1,7 @@
 [project]
 name = "markov-text-generator"
 version = "0.1.0"
-description = "Generate new sentences from NBA news articles or any text file with a Markov chain"
+description = "Python CLI that trains Markov chains on ESPN NBA articles and Gutenberg novels with NLTK to generate realistic text from any corpus."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
