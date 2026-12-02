@@ -1,5 +1,8 @@
 # Markov Text Generator
 
+> [!NOTE]
+> This is a personal sandbox project built for my own use and exploration.
+
 Two small Python tools that learn how words follow one another in real text, then write new text in the same style.
 
 ## Why Language Models Feel Like Magic 🪄 
