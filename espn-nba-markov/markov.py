@@ -2,8 +2,6 @@
 
 Scrape an ESPN NBA article (or read a local text file), build a first-order
 Markov chain of word transitions, and generate pseudo-sentences from it.
-
-
 """
 import argparse
 import random

@@ -19,31 +19,49 @@ The project includes `pytest` tests for number replacement and sentence generati
 
 ## See It in Action
 
-Training text (`sample.txt`):
+Training text (`espn-nba-markov/sample.txt`):
 
 ```text
-The Lakers beat the Celtics 112-108 on Tuesday night. LeBron James scored 31 points and grabbed 9 rebounds.
-The Celtics shot 45.5 percent from the field. Jayson Tatum led Boston with 28 points.
-The Lakers have now won 5 straight games. The team signed a guard to a $1.25 million deal.
-Anthony Davis doesn't expect the streak to end soon. The Lakers play the Warriors on Friday.
+The Comets beat the Foxes 112-108 on Tuesday night. Marcus Vale scored 31 points and grabbed 9 rebounds.
+The Foxes shot 45.5 percent from the field. Theo Brandt led Riverton with 28 points.
+The Comets have now won 5 straight games. The team signed a guard to a $1.25 million deal.
+Dante Okoro doesn't expect the streak to end soon. The Comets play the Pilots on Friday.
 ```
 
 Command:
 
 ```bash
-uv run python markov.py --file sample.txt -n 4 --seed 7
+uv run python espn-nba-markov/markov.py --file espn-nba-markov/sample.txt -n 4 --seed 7
 ```
 
 Output:
 
 ```text
-The celtics shot <float> percent from the lakers play the lakers beat the streak to a guard to a guard to a <price> million deal.
-The lakers have now won <integer> points and grabbed <integer> points and grabbed <integer> points and grabbed <integer> points.
+The foxes shot <float> percent from the comets play the comets beat the streak to a guard to a guard to a <price> million deal.
+The comets have now won <integer> points and grabbed <integer> points and grabbed <integer> points and grabbed <integer> points.
 The team signed a guard to a <price> million deal.
-The celtics <integer> points.
+The foxes <integer> points.
 ```
 
 Each sentence follows real word-to-word transitions from the source. Some come out clean ("The team signed a guard to a `<price>` million deal."). Others drift into loops, which is the classic trait of a first-order Markov chain.
+
+## Second Generator: N-gram Chain on a Novel
+
+`gutenberg-ngram-markov/ngram_markov.py` takes a different approach. It downloads Jane Austen's *Pride and Prejudice* from Project Gutenberg (cached next to the script), splits it into words, and uses 3-word phrases as states. Each state maps to the next 3-word phrase with a probability of count / total, and generation samples with `random.choices`.
+
+```bash
+uv run python gutenberg-ngram-markov/ngram_markov.py --limit 50 --seed 1
+uv run python gutenberg-ngram-markov/ngram_markov.py --file some-book.txt --n-gram 2
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--file PATH` | | Train on a local text file instead of downloading |
+| `--url URL` | Gutenberg *Pride and Prejudice* | Corpus to download |
+| `--n-gram` | `3` | Words per state |
+| `--limit` | `100` | Number of transitions to sample |
+| `--start` | random | Starting phrase; must be a state in the model |
+| `--seed` | none | Random seed for repeatable output |
 
 ## Getting Started
 
@@ -60,13 +78,13 @@ The NLTK `punkt` tokenizer data downloads on the first run if it is missing.
 Generate from a local text file:
 
 ```bash
-uv run python markov.py --file sample.txt
+uv run python espn-nba-markov/markov.py --file espn-nba-markov/sample.txt
 ```
 
 Generate from an ESPN NBA story (pass the story ID and URL slug from `espn.com/nba/story/_/id/<ID>/<SLUG>`):
 
 ```bash
-uv run python markov.py --espn 12345678 some-headline
+uv run python espn-nba-markov/markov.py --espn 12345678 some-headline
 ```
 
 Options:
