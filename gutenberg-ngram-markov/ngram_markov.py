@@ -4,6 +4,7 @@ Default corpus: Jane Austen's Pride and Prejudice. Each state is an n-word
 phrase (default 3); transitions are count / total probabilities.
 """
 import argparse
+import hashlib
 import os
 import random
 import re
@@ -12,6 +13,15 @@ import requests
 
 DEFAULT_URL = 'https://www.gutenberg.org/files/1342/1342-0.txt'
 DEFAULT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pride_and_prejudice.txt')
+
+
+def cache_path(url):
+    """One cache file per URL, so changing --url never reuses another corpus."""
+    if url == DEFAULT_URL:
+        return DEFAULT_PATH
+    # hash, not the URL's own filename: keeps the path inside this folder
+    name = f'corpus_{hashlib.sha256(url.encode()).hexdigest()[:16]}.txt'
+    return os.path.join(os.path.dirname(DEFAULT_PATH), name)
 
 
 def download_novel(url, path):
@@ -88,7 +98,7 @@ def main():
     if args.seed is not None:
         random.seed(args.seed)
 
-    path = args.file or download_novel(args.url, DEFAULT_PATH)
+    path = args.file or download_novel(args.url, cache_path(args.url))
     lines = read_novel(path)
     words = clean_words(lines)
     print('Number of lines =', len(lines))

@@ -1,4 +1,6 @@
-from ngram_markov import clean_words, generate_story, make_markov_model
+import os
+
+from ngram_markov import DEFAULT_PATH, DEFAULT_URL, cache_path, clean_words, generate_story, make_markov_model
 
 
 def test_model_probabilities():
@@ -13,3 +15,10 @@ def test_model_probabilities():
 def test_generate_stops_at_dead_end():
     model = {'x': {'y': 1.0}}
     assert generate_story(model, limit=10, start='x') == 'x y'
+
+
+def test_cache_path_per_url():
+    assert cache_path(DEFAULT_URL) == DEFAULT_PATH
+    a, b = cache_path('https://example.com/a.txt'), cache_path('https://example.com/../b.txt')
+    assert a != b != DEFAULT_PATH
+    assert os.path.dirname(b) == os.path.dirname(DEFAULT_PATH)
