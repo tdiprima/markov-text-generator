@@ -30,8 +30,18 @@ def download_novel(url, path):
         return path
     response = requests.get(url, timeout=30)
     response.raise_for_status()
-    with open(path, 'w', encoding='utf-8') as f:
-        f.write(response.text)
+    if not response.text.strip():
+        raise ValueError(f'Empty corpus from {url}')
+    # same directory as path, so os.replace is atomic; readers never see a partial file
+    tmp_path = f'{path}.{os.getpid()}.tmp'
+    try:
+        with open(tmp_path, 'w', encoding='utf-8') as f:
+            f.write(response.text)
+        os.replace(tmp_path, path)
+    except BaseException:  # include Ctrl-C
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
     return path
 
 

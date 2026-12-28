@@ -1,6 +1,12 @@
 import os
+from types import SimpleNamespace
 
-from ngram_markov import DEFAULT_PATH, DEFAULT_URL, cache_path, clean_words, generate_story, make_markov_model
+import pytest
+
+import ngram_markov
+from ngram_markov import (
+    DEFAULT_PATH, DEFAULT_URL, cache_path, clean_words, download_novel, generate_story, make_markov_model,
+)
 
 
 def test_model_probabilities():
@@ -22,3 +28,25 @@ def test_cache_path_per_url():
     a, b = cache_path('https://example.com/a.txt'), cache_path('https://example.com/../b.txt')
     assert a != b != DEFAULT_PATH
     assert os.path.dirname(b) == os.path.dirname(DEFAULT_PATH)
+
+
+def fake_response(monkeypatch, text):
+    response = SimpleNamespace(text=text, raise_for_status=lambda: None)
+    monkeypatch.setattr(ngram_markov.requests, 'get', lambda url, timeout: response)
+
+
+def test_download_publishes_complete_file(monkeypatch, tmp_path):
+    fake_response(monkeypatch, 'whole novel')
+    path = tmp_path / 'corpus.txt'
+    download_novel('https://example.com', str(path))
+    assert path.read_text(encoding='utf-8') == 'whole novel'
+    assert list(tmp_path.iterdir()) == [path]
+
+
+# '\ud800' cannot be encoded as UTF-8, so the write itself fails
+@pytest.mark.parametrize('text', ['', ' \n', 'x' * 100_000 + '\ud800'])
+def test_failed_download_leaves_no_files(monkeypatch, tmp_path, text):
+    fake_response(monkeypatch, text)
+    with pytest.raises(ValueError):
+        download_novel('https://example.com', str(tmp_path / 'corpus.txt'))
+    assert list(tmp_path.iterdir()) == []

@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 pride_and_prejudice.txt
 corpus_*.txt
+*.tmp
