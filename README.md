@@ -1,26 +1,46 @@
-# Markov Text Generator
+# 🎲 Markov Text Generator
+
+**Predict the next word. Embrace the chaos. Repeat.**
+
+Two small Python tools that learn patterns from real writing and remix them into something new. Sometimes it makes sense. Sometimes it absolutely does not. That's the fun part.
 
 > [!NOTE]
-> This is a personal sandbox project built for my own use and exploration.
+> This is my personal sandbox for experimenting, learning, and seeing what happens when probability gets creative.
 
-Two small Python tools that learn how words follow one another in real text, then write new text in the same style.
+## 🪄 Language Models, Minus the Mystery
 
-## Why Language Models Feel Like Magic 🪄 
+Text generation feels like wizardry until you look under the hood. One classic idea is surprisingly simple: use the words you've already seen to predict what comes next.
 
-Modern text generators can seem like black boxes. Under the hood, the core idea is old and simple: guess the next word from the words before it. Most explanations of that idea stay abstract. You read about transition probabilities but never see a model built from a real sports story or a classic novel and watch it talk.
+Instead of just staring at equations about transition probabilities, we're building Markov chains from scratch and letting them loose on NBA articles and classic literature. No neural networks required. Just patterns, probability, and a little chaos.
 
-## Learning Word Patterns From Real Text
+## 🧠 Two Models, Two Flavors of Chaos
 
-This repo builds Markov chains from scratch, using two different approaches:
+### 🏀 `espn-nba-markov/` — Sportswriter Energy
 
-- **`espn-nba-markov/`** is a first-order, word-level chain. It scrapes an ESPN NBA article or reads a local file. It cleans the text: it lowercases words, expands forms like "doesn't", and swaps prices, decimals and whole numbers for `<price>`, `<float>` and `<integer>` tokens. Then it uses NLTK to split sentences and wraps each one in `<start>`/`<end>` markers. It records every word that follows each word, so common pairs are more likely to be chosen. New sentences come from a random walk from `<start>` to `<end>`.
-- **`gutenberg-ngram-markov/`** is an n-gram chain. Each state is a phrase of n words (default 3). It downloads Jane Austen's *Pride and Prejudice* from Project Gutenberg, caches it locally and turns counts into real transition probabilities. Then it samples a "story" with weighted random choices and stops early at dead ends.
+A first-order, word-level Markov chain that learns from ESPN NBA articles or local text files.
 
-Both tools have a command-line interface, a `--seed` flag for repeatable output, and pytest tests.
+- Lowercases text and expands contractions like `doesn't`.
+- Replaces prices, decimals, and whole numbers with `<price>`, `<float>`, and `<integer>`.
+- Uses NLTK to split sentences and adds `<start>` and `<end>` markers.
+- Tracks which words follow each word. Frequent pairs get better odds.
+- Generates sentences by taking a random walk from `<start>` to `<end>`.
 
-## See It Write
+One word of context. Maximum potential for nonsense.
 
-Trained on the included `sample.txt` (a short fictional game recap):
+### 📖 `gutenberg-ngram-markov/` — Regency-Era Remix
+
+An n-gram Markov chain that uses phrases of n words as context (three by default).
+
+- Downloads Jane Austen's *Pride and Prejudice* from Project Gutenberg and caches it locally.
+- Converts transition counts into probabilities.
+- Generates a story using weighted random choices.
+- Stops early if it hits a dead end. Even probability has its limits.
+
+Both tools come with a CLI, a `--seed` flag for reproducible chaos, and pytest tests.
+
+## 💀 The Output Is Unhinged
+
+Feed it the included `sample.txt` (a fictional game recap) and watch it cook:
 
 ```bash
 $ python markov.py --file sample.txt -n 4 --seed 7
@@ -30,19 +50,21 @@ The team signed a guard to a <price> million deal.
 The foxes <integer> points.
 ```
 
-The sentences sound like sportswriting but mean nothing. Each word was picked only from the words that followed the previous word in the source.
+Sports journalism vibes? Absolutely. Coherent basketball analysis? Not even close. Each word was picked only from the words that followed the previous word in the source.
 
 The n-gram version prints line, word and state counts, then the generated story.
 
-## Getting Started
+## 🚀 Get Up and Running
 
-Requires Python 3. Install dependencies:
+You need Python 3. Grab the dependencies:
 
 ```bash
 pip install nltk requests beautifulsoup4 pytest
 ```
 
-**Word-level generator** (NLTK tokenizer data downloads on first run):
+### 🏀 Generate Some Sports Chaos
+
+NLTK tokenizer data downloads on the first run.
 
 ```bash
 cd espn-nba-markov
@@ -64,7 +86,9 @@ python markov.py --file sample.txt -n 10 --max-words 25 --seed 42
 | `--max-words` | 30 | Word cap per sentence (1 or more) |
 | `--seed` | none | Random seed for repeatable output |
 
-**N-gram generator** (downloads *Pride and Prejudice* once, then reuses it):
+### 📚 Let Jane Austen Cook
+
+From the repo root, run the following. The book downloads once and is reused.
 
 ```bash
 cd gutenberg-ngram-markov
@@ -83,10 +107,16 @@ python ngram_markov.py --file my_book.txt --start "it is a"
 | `--start` | random | Starting phrase (must exist in the model) |
 | `--seed` | none | Random seed |
 
-**Run tests** from inside each folder:
+## 🧪 Trust, but Verify
+
+Run tests from inside each folder:
 
 ```bash
 pytest
 ```
+
+## ✨ The Takeaway
+
+A little probability goes a surprisingly long way. Generating text that sounds human and actually understanding it are two very different things.
 
 <br>
