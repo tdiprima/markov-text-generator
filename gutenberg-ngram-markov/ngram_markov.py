@@ -95,12 +95,22 @@ def generate_story(markov_model, limit=100, start='love'):
     return ' '.join(story)
 
 
+def int_at_least(minimum):
+    """Return an argparse type that rejects integers below `minimum`."""
+    def integer(value):
+        number = int(value)
+        if number < minimum:
+            raise argparse.ArgumentTypeError(f'must be at least {minimum}, got {number}')
+        return number
+    return integer
+
+
 def main():
     parser = argparse.ArgumentParser(description='Generate text with an n-gram Markov chain.')
     parser.add_argument('--file', help='Local text file (skips download)')
     parser.add_argument('--url', default=DEFAULT_URL, help='Corpus URL to download')
-    parser.add_argument('--n-gram', type=int, default=3)
-    parser.add_argument('--limit', type=int, default=100, help='Number of transitions to sample')
+    parser.add_argument('--n-gram', type=int_at_least(1), default=3)
+    parser.add_argument('--limit', type=int_at_least(0), default=100, help='Number of transitions to sample')
     parser.add_argument('--start', help='Starting phrase (must be a state in the model)')
     parser.add_argument('--seed', type=int)
     args = parser.parse_args()

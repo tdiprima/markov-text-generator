@@ -60,8 +60,8 @@ python markov.py --file sample.txt -n 10 --max-words 25 --seed 42
 | Flag | Default | Meaning |
 |------|---------|---------|
 | `--file` / `--espn ID SLUG` | required | Text source (choose one) |
-| `-n`, `--sentences` | 5 | Sentences to generate |
-| `--max-words` | 30 | Word cap per sentence |
+| `-n`, `--sentences` | 5 | Sentences to generate (0 or more) |
+| `--max-words` | 30 | Word cap per sentence (1 or more) |
 | `--seed` | none | Random seed for repeatable output |
 
 **N-gram generator** (downloads *Pride and Prejudice* once, then reuses it):
@@ -78,8 +78,8 @@ python ngram_markov.py --file my_book.txt --start "it is a"
 |------|---------|---------|
 | `--file` | none | Local text file (skips download) |
 | `--url` | Gutenberg *Pride and Prejudice* | Corpus to download |
-| `--n-gram` | 3 | Words per state |
-| `--limit` | 100 | Transitions to sample |
+| `--n-gram` | 3 | Words per state (1 or more) |
+| `--limit` | 100 | Transitions to sample (0 or more) |
 | `--start` | random | Starting phrase (must exist in the model) |
 | `--seed` | none | Random seed |
 

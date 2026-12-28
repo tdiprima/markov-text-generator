@@ -48,8 +48,9 @@ def transform_article(text):
     document = re.sub(r"doesn't", 'does not', document)
     document = re.sub(r"'s", '', document)
     document = document.lower()
+    # before commas become spaces, so $1,200.50 stays one price
+    document = re.sub(r'[$](?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:[.]\d+)?', ' PRICE ', document)
     document = re.sub(r'[\n,]', ' ', document)
-    document = re.sub(r'[$][\d]+[.][\d]+', ' PRICE ', document)
     document = re.sub(r'[\d]+[.][\d]+', ' FLOAT ', document)
     document = re.sub(r'[\d]+', ' INTEGER ', document)
     document = re.sub(r'[-]', ' ', document)
@@ -91,11 +92,23 @@ def build_model(text):
 
 
 def ensure_nltk_data():
-    for resource in ('punkt', 'punkt_tab'):
-        try:
-            nltk.data.find(f'tokenizers/{resource}')
-        except LookupError:
-            nltk.download(resource, quiet=True)
+    """Download the English sentence tokenizer if missing; LookupError if still unavailable."""
+    resource = 'tokenizers/punkt_tab/english'
+    try:
+        nltk.data.find(resource)
+    except LookupError:
+        nltk.download('punkt_tab', quiet=True)
+        nltk.data.find(resource)
+
+
+def int_at_least(minimum):
+    """Return an argparse type that rejects integers below `minimum`."""
+    def integer(value):
+        number = int(value)
+        if number < minimum:
+            raise argparse.ArgumentTypeError(f'must be at least {minimum}, got {number}')
+        return number
+    return integer
 
 
 def main():
@@ -104,14 +117,18 @@ def main():
     source.add_argument('--espn', nargs=2, metavar=('ID', 'SLUG'),
                         help='ESPN NBA story id and slug, e.g. 12345678 some-headline')
     source.add_argument('--file', help='Path to a plain-text file to train on')
-    parser.add_argument('-n', '--sentences', type=int, default=5)
-    parser.add_argument('--max-words', type=int, default=30)
+    parser.add_argument('-n', '--sentences', type=int_at_least(0), default=5)
+    parser.add_argument('--max-words', type=int_at_least(1), default=30)
     parser.add_argument('--seed', type=int)
     args = parser.parse_args()
 
     if args.seed is not None:
         random.seed(args.seed)
-    ensure_nltk_data()
+    try:
+        ensure_nltk_data()
+    except LookupError:
+        parser.error('NLTK tokenizer data "punkt_tab" is missing and could not be downloaded. '
+                     'Connect to the internet and run: python -m nltk.downloader punkt_tab')
 
     if args.espn:
         text = get_article(*args.espn)
@@ -122,6 +139,9 @@ def main():
         parser.error('No text found in source.')
 
     states = build_model(text)
+    # blank sentences only contribute <start> -> <end>
+    if set(states.get('<start>', [])) <= {'<end>'}:
+        parser.error('No usable words found in source.')
     for _ in range(args.sentences):
         print(generate_sentence(states, args.max_words))
 

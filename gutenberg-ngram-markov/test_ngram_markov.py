@@ -50,3 +50,11 @@ def test_failed_download_leaves_no_files(monkeypatch, tmp_path, text):
     with pytest.raises(ValueError):
         download_novel('https://example.com', str(tmp_path / 'corpus.txt'))
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize('flag, value', [('--n-gram', '0'), ('--n-gram', '-5'), ('--limit', '-1')])
+def test_rejects_out_of_range(monkeypatch, capsys, flag, value):
+    monkeypatch.setattr('sys.argv', ['ngram_markov.py', '--file', 'unused', flag, value])
+    with pytest.raises(SystemExit):
+        ngram_markov.main()
+    assert 'must be at least' in capsys.readouterr().err
